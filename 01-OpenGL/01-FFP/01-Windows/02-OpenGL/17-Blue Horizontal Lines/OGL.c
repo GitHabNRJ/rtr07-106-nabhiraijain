@@ -431,7 +431,7 @@ return((int)msg.wParam);
 		fprintf(gpfile,"OPENGL Information: \n");
 		fprintf(gpfile,"**********************\n");
 		
-		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_RENDER));
+		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_VENDOR));
 		fprintf(gpfile, "OpenGL Renderer : %s\n", glGetString(GL_RENDERER));
 		fprintf(gpfile, "OpenGL Version : %s\n", glGetString(GL_VERSION));
 
@@ -516,7 +516,7 @@ return((int)msg.wParam);
 		glColor3f(0.0f, 0.0f, 1.0f);
 		for (y = 1; y <= 20; y++)
 		{
-			glLineWidth((y % 5 == 0) ? 1.0f : 0.5f);//Every 5th line widht slightly higher(1.0f) than previous 4th lines(0.5f)
+			glLineWidth((y % 5 == 0) ? 2.0f : 1.0f);//Every 5th line widht slightly higher(1.0f) than previous 4th lines(0.5f)
 
 			glBegin(GL_LINES);
 
@@ -529,9 +529,6 @@ return((int)msg.wParam);
 			
 		}
 		
-		
-
-
 		int yb;
 		float ib = -0.03f;
 
@@ -543,7 +540,7 @@ return((int)msg.wParam);
 
 		for (yb = 0; yb < 20; yb++)
 		{
-			glLineWidth((yb % 5 == 0) ? 1.0f : 0.5f);//Every 5th line widht slightly higher(1.0f) than previous 4th lines(0.5f)
+			glLineWidth((yb % 5 == 0) ? 2.0f : 1.0f);//Every 5th line widht slightly higher(1.0f) than previous 4th lines(0.5f)
 
 			glVertex2f(-3.0f, ib);//starting point (left)
 			glVertex2f(3.0f, ib); //End point (right)

@@ -526,7 +526,7 @@ return((int)msg.wParam);
 		fprintf(gpfile,"OPENGL Information: \n");
 		fprintf(gpfile,"**********************\n");
 		
-		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_RENDER));
+		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_VENDER));
 		fprintf(gpfile, "OpenGL Renderer : %s\n", glGetString(GL_RENDERER));
 		fprintf(gpfile, "OpenGL Version : %s\n", glGetString(GL_VERSION));
 
@@ -677,112 +677,80 @@ return((int)msg.wParam);
 		
 		glMultMatrixf(rotationMatrixZ);
 
-		//Triangle Drawing Code 
+		
+		//Cube Drawing Code 
 		glBegin(GL_QUADS);
 
-	/***Front Face*******/
-
-		//Right Top
+		/***Front Face*******/
 		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(1.0f, 1.0f, 1.0f);
+		glVertex3f(1.0f, 1.0f, 1.0f);      // Top-Right	of front
 
-		//Left Top 
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(-1.0f, 1.0f, 1.0f);
+		glVertex3f(-1.0f, 1.0f, 1.0f);      // Top-Left of front 
 
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(-1.0f, -1.0f, 1.0f);
+		glVertex3f(-1.0f, -1.0f, 1.0f);     // Bottom-Left of front 
 
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(1.0f, -1.0f, 1.0f);
+		glVertex3f(1.0f, -1.0f, 1.0f);      // Bottom-Right of front 
+
+
 
 
 		/***Right Face****/
-
-
-		//Right Top 
 		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, 1.0f, -1.0f);
+		glVertex3f(1.0f, 1.0f, -1.0f);   // Top-Right of Right 
 
-	
-		//Left Top
-		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, 1.0f, 1.0f);
+		glVertex3f(1.0f, 1.0f, 1.0f);  // Top-Left of right 
 
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, -1.0f, 1.0f);
+		glVertex3f(1.0f, -1.0f, 1.0f);  // Bottom-Left of right 
+
+		glVertex3f(1.0f, -1.0f, -1.0f);  // Bottom-Right of right 
 
 
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, -1.0f, -1.0f);
 
 		/***Back Face****/
-
-		//Right Top 
 		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(-1.0f, 1.0f, -1.0f);
+		glVertex3f(1.0f, 1.0f, -1.0f);      //Top -right  of back 
 
+		glVertex3f(-1.0f, 1.0f, -1.0f); 	//Top -left  of back 
 
-		//Left Top
-		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(1.0f, 1.0f, -1.0f);
+		glVertex3f(-1.0f, -1.0f, -1.0f);   // Bottom -left  of back 
 
-		//Left Bottom
-		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(1.0f, -1.0f, -1.0f);
-
-
-		//Right Bottom
-		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(-1.0f, -1.0f, -1.0f);
+		glVertex3f(1.0f, -1.0f, -1.0f);   // Bottom -right of back  
 
 
 		/***Left Face****/
-		//Right Top 
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
-		glVertex3f(1.0f, 1.0f,- 1.0f);
+		glColor3f(0.0f, 0.0f, 1.0f);     //CAYAN
+		glVertex3f(-1.0f, 1.0f, 1.0f); 	// Top -Right of left
+
+		glVertex3f(-1.0f, 1.0f, -1.0f);  // Top-Left of left 
+
+		glVertex3f(-1.0f, -1.0f, -1.0f);  // Bottom-Left of left 
+
+		glVertex3f(-1.0f, -1.0f, 1.0f);  // Bottom-Right of left 
 
 
-		//Left Top
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
-		glVertex3f(-1.0f, 1.0f, -1.0f);
+		//**********Top face****************/
+		glColor3f(1.0f, 0.0f, 1.0f);     //Majenta
+		glVertex3f(1.0f, 1.0f, -1.0f);   // Top -Right of top 
 
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
-		glVertex3f(-1.0f, 1.0f, 1.0f);
+		glVertex3f(-1.0f, 1.0f, -1.0f);  // Top -Left of top 
 
+		glVertex3f(-1.0f, 1.0f, 1.0f);  // Bottom-Left of top 
 
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
-		glVertex3f(1.0f, 1.0f, 1.0f);
-
-
+		glVertex3f(1.0f, 1.0f, 1.0f);  // Bottom -Right of top 
 
 
 		/***Bottom Face****/
-		//Right Top 
 		glColor3f(1.0f, 1.0f, 0.0f);     //YELLOW
-		glVertex3f(1.0f, -1.0f, -1.0f);
+		glVertex3f(1.0f, -1.0f, 1.0f); // Top -Right of bottom
 
+		glVertex3f(-1.0f, -1.0f, 1.0f); // Top-Lef of bottom 
 
-		//Left Top
-		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
-		glVertex3f(-1.0f, -1.0f, -1.0f);
+		glVertex3f(-1.0f, -1.0f, -1.0f); // Bottom-Leftof bottom 
 
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
-		glVertex3f(-1.0f, -1.0f, 1.0f);
-
-
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
-		glVertex3f(1.0f, -1.0f, 1.0f);
+		glVertex3f(1.0f, -1.0f, -1.0f);// Bottom-Right of bottom 
 
 		glEnd();
+
 
 		/*****TOP******/
 

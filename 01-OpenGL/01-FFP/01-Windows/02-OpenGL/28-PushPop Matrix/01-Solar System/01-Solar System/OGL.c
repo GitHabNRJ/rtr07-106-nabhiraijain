@@ -118,7 +118,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	hwnd = CreateWindowEx(
 		WS_EX_APPWINDOW,
 		szAppName,
-		TEXT("Nabhirai Jain OpenGL  RTR7-101 PushPop Matrix\01-Solar System\01-Solar System "),
+		TEXT("Nabhirai Jain OpenGL  RTR7-106 PushPop Matrix\01-Solar System\01-Solar System "),
 		WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN|WS_CLIPSIBLINGS|WS_VISIBLE,
         //X-coordinate 
 		//Y-Coordinate
@@ -459,7 +459,7 @@ return((int)msg.wParam);
 		fprintf(gpfile,"OPENGL Information: \n");
 		fprintf(gpfile,"**********************\n");
 		
-		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_RENDER));
+		fprintf(gpfile, "OpenGL Vendor : %s\n",glGetString(GL_VENDOR));
 		fprintf(gpfile, "OpenGL Renderer : %s\n", glGetString(GL_RENDERER));
 		fprintf(gpfile, "OpenGL Version : %s\n", glGetString(GL_VERSION));
 

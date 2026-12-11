@@ -49,12 +49,15 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 //Rotation Angles
-//float nrj_angleTriangle = 0.0f;
-//float nrj_angleRectangle = 0.0f;
-float nrj_anglePyramid = 0.0f;
-//Rotation Angles
 
 float nrj_angleCube = 0.0f;
+
+//Variable for Lights
+GLfloat lightAmbient[] = {0.5f,0.5f,0.5f,1.0f};                       //RGBA 
+GLfloat lightDefuse[] = {1.0f,1.0f,1.0f,1.0f};                             //White light sathi
+GLfloat lightPosition[] = {0.0f,0.0f,2.0f,1.0f};                      //Position x,y,z,w 
+BOOL bLight = FALSE;
+
 
 //Entry Point Function 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -70,7 +73,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	WNDCLASSEX wndclass;
 	HWND hwnd;
 	MSG msg;
-	TCHAR szAppName[] = TEXT("RTR6.0");
+	TCHAR szAppName[] = TEXT("RTR7.0");
 	BOOL bdone = FALSE;
 
 
@@ -118,7 +121,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	hwnd = CreateWindowEx(
 		WS_EX_APPWINDOW,
 		szAppName,
-		TEXT("Nabhirai Jain OpenGL  13-LookAt - CameraRotationOnYAxis"),
+		TEXT("RTR7.0 Nabhirai Jain OpenGL 01-Diffuse Light"),
 		WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN|WS_CLIPSIBLINGS|WS_VISIBLE,
         //X-coordinate 
 		//Y-Coordinate
@@ -282,15 +285,34 @@ return((int)msg.wParam);
 					togglefullscreen();
 					gbFullScreen = FALSE;
 				}
+               break;
 
 
+			case 'L' :
+			case 'l' :
+				
+				if (bLight == FALSE)
+				{
+					bLight = TRUE;
+					glEnable(GL_LIGHTING);
+
+				}
+				else
+
+				{
+					bLight = FALSE;
+					glDisable(GL_LIGHTING);
+				}
+				
 				break;
+
 
 			default:
 				break;
 
 			}
 			break;
+			
 
 		case WM_CLOSE:
 			uninitialize();
@@ -429,6 +451,18 @@ return((int)msg.wParam);
 		//Tell OPENGL to choose the colour to clear the screen 
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
+		//LIGHT Configuration 
+		glLightfv(GL_LIGHT0,GL_AMBIENT,lightAmbient);         //Light related function take float and input v-vector array lega
+		glLightfv(GL_LIGHT0, GL_DIFFUSE, lightDefuse);
+		
+		glLightfv(GL_LIGHT0, GL_POSITION, lightPosition);
+
+
+		glEnable(GL_LIGHT0);
+
+		//To get shape Orientation with help of Normals 
+		//Rule of Normal jala jala Normal deiche aahe ta surface la Perpendicular hoiche aahe 
+
 
 
 		//WarmUp resize 
@@ -497,80 +531,7 @@ return((int)msg.wParam);
 		glLoadIdentity();
 
 		//Translate triangle backwards by z
-		glTranslatef(-1.0f, 0.0f, -6.0f);
-		glRotatef(nrj_anglePyramid, 0.0f, 1.0f, 0.0f);
-
-	
-
-		//Triangle Drawing Code 
-		glBegin(GL_TRIANGLES);
-
-		//Front FACE
-		//APEX
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(0.0f, 1.0f, 0.0f);
-
-		//Lef-bottom
-        glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
-		glVertex3f(-1.0f, -1.0f, 1.0f);
-
-		//Right-bottom
-	    glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(1.0f, -1.0f, 1.0f);
-
-
-		//Right FACE
-		//APEX
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-        glVertex3f(0.0f, 1.0f, 0.0f);
-
-        //Lef-bottom
-		glColor3f(0.0f, 0.0f, 1.0f);   //BLUE
-		glVertex3f(1.0f, -1.0f, 1.0f);
-
-		//Right-bottom
-		glColor3f(0.0f, 1.0f, 0.0f);           //GREEN
-		glVertex3f(1.0f, -1.0f, -1.0f);
-
-
-		//Back FACE 
-		//APEX
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(0.0f, 1.0f, 0.0f);
-
-		//LefT-bottom
-		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, -1.0f, -1.0f);
-
-		//Right-bottom
-		glColor3f(0.0f, 0.0f, 1.0f);           //BLUE
-		glVertex3f(-1.0f, -1.0f, -1.0f);
-		
-
-		//left face 
-		//APEX
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(0.0f, 1.0f, 0.0f);
-
-		//LEFT-Bottom
-		glColor3f(0.0f, 0.0f, 1.0f);           //BLUE
-		glVertex3f(-1.0f, -1.0f, -1.0f);
-
-		//Right-bottom
-		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
-		glVertex3f(-1.0f, -1.0f, 1.0f);
-
-		glEnd();
-
-
-
-
-		//Cube code starts from here.
-		///Set ToIdentity Matrix 
-		glLoadIdentity();
-
-		//Translate triangle backwards by z
-		glTranslatef(1.6f, 0.0f, -6.0f);
+		glTranslatef(0.0f, 0.0f, -6.0f);
 
 		glScalef(0.75f, 0.75f, 0.75f);
 
@@ -578,112 +539,65 @@ return((int)msg.wParam);
 		glRotatef(nrj_angleCube, 0.0f, 1.0f, 0.0f);   //Y-Rotation
 		glRotatef(nrj_angleCube, 0.0f, 0.0f, 1.0f);   //Z-Rotation 
 
+	
+
+	
+
 		//Cube Drawing Code 
 		glBegin(GL_QUADS);
 
-		/***Front Face*******/
-
-			//Right Top
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(1.0f, 1.0f, 1.0f);
-
-		//Left Top 
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(-1.0f, 1.0f, 1.0f);
-
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(-1.0f, -1.0f, 1.0f);
-
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //RED
-		glVertex3f(1.0f, -1.0f, 1.0f);
+	/***Front Face*******/
+		glNormal3f(0.0f, 0.0f, 1.0f);          //Front surface Normal 
+		glVertex3f(1.0f, 1.0f, 1.0f); //Right Top
+        glVertex3f(-1.0f, 1.0f, 1.0f);//Left Top 
+		glVertex3f(-1.0f, -1.0f, 1.0f);//Left Bottom
+        glVertex3f(1.0f, -1.0f, 1.0f);//Right Bottom
 
 
 		/***Right Face****/
+       glNormal3f(1.0f, 0.0f, 0.0f);                     //Right Surface Normal
+       glVertex3f(1.0f, 1.0f, -1.0f);//Right Top
+       glVertex3f(1.0f, 1.0f, 1.0f);//Left Top
+       glVertex3f(1.0f, -1.0f, 1.0f);//Left Bottom
+	   glVertex3f(1.0f, -1.0f, -1.0f);//Right Bottom
 
-
-		//Right Top 
-		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, 1.0f, -1.0f);
-
-
-		//Left Top
-		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, 1.0f, 1.0f);
-
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, -1.0f, 1.0f);
-
-
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
-		glVertex3f(1.0f, -1.0f, -1.0f);
-
-		/***Back Face****/
-
-		//Right Top 
-		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(-1.0f, 1.0f, -1.0f);
-
-
-		//Left Top
-		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(1.0f, 1.0f, -1.0f);
-
-		//Left Bottom
-		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(1.0f, -1.0f, -1.0f);
-
-
-		//Right Bottom
-		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
-		glVertex3f(-1.0f, -1.0f, -1.0f);
+	
+		/*******************Back Face****/
+        glNormal3f(0.0f, 0.0f, -1.0f);                     //Back Surface Normal
+        glVertex3f(-1.0f, 1.0f, -1.0f);	//Right Top 
+     	glVertex3f(1.0f, 1.0f, -1.0f);//Left Top
+		glVertex3f(1.0f, -1.0f, -1.0f);//Left Bottom
+		glVertex3f(-1.0f, -1.0f, -1.0f);	//Right Bottom
 
 
 		/***Left Face****/
-		//Right Top 
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
+        glNormal3f(-1.0f, 0.0f, 0.0f);                     //Left Surface Normal
+		glVertex3f(-1.0f, 1.0f,-1.0f);//Right Top 
+		glVertex3f(-1.0f, 1.0f, -1.0f);//Left Top
+        glVertex3f(-1.0f, -1.0f, 1.0f);//Left Bottom
+		glVertex3f(-1.0f,- 1.0f, 1.0f);//Right Bottom
+
+
+		//Top face
+		glNormal3f(0.0f, 1.0f, 0.0f);
 		glVertex3f(1.0f, 1.0f, -1.0f);
-
-
-		//Left Top
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
 		glVertex3f(-1.0f, 1.0f, -1.0f);
-
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
 		glVertex3f(-1.0f, 1.0f, 1.0f);
-
-
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
 		glVertex3f(1.0f, 1.0f, 1.0f);
 
-
-
-
 		/***Bottom Face****/
-		//Right Top 
-		glColor3f(1.0f, 1.0f, 0.0f);     //YELLOW
-		glVertex3f(1.0f, -1.0f, -1.0f);
 
-
-		//Left Top
-		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
-		glVertex3f(-1.0f, -1.0f, -1.0f);
-
-		//Left Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
-		glVertex3f(-1.0f, -1.0f, 1.0f);
-
-
-		//Right Bottom
-		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
-		glVertex3f(1.0f, -1.0f, 1.0f);
+		glNormal3f(0.0f, -1.0f, 0.0f);                     //Left Surface Normal
+	   glVertex3f(1.0f, -1.0f, -1.0f);	//Right Top 
+       glVertex3f(-1.0f, -1.0f, -1.0f);//Left Top
+       glVertex3f(-1.0f, -1.0f, 1.0f);//Left Bottom
+       glVertex3f(1.0f, -1.0f, 1.0f);//Right Bottom
 
 		glEnd();
+
+		/*****TOP******/
+
+
 
 		//Swap the buffers
 		SwapBuffers(ghdc);
@@ -694,27 +608,13 @@ return((int)msg.wParam);
 	{
 		//code
 
-		nrj_anglePyramid = nrj_anglePyramid + 0.05f;
-		if (nrj_anglePyramid >= 360.0f)
-		{
-			nrj_anglePyramid = nrj_anglePyramid - 360.0f;
-		}
-		
-		
-		
 		nrj_angleCube = nrj_angleCube + 0.05f;
 		if (nrj_angleCube >= 360.0f)
 		{
 			nrj_angleCube = nrj_angleCube - 360.0f;
 		}
-
+		
 		/**
-		nrj_anglePyramid = nrj_anglePyramid - 0.05f;
-		if (nrj_anglePyramid <= 0.0f)
-		{
-			nrj_anglePyramid = nrj_anglePyramid + 360.0f;
-		}
-
 		nrj_angleCube = nrj_angleCube - 0.05f;
 		if (nrj_angleCube <= 0.0f)
 		{
@@ -722,6 +622,8 @@ return((int)msg.wParam);
 		}
 		**/
 
+
+		
 	}
 
 	void uninitialize(void)

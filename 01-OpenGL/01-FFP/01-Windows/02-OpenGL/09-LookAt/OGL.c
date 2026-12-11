@@ -48,6 +48,13 @@ BOOL gbEscapeKeyPressed = FALSE;
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
+//Rotation Angles
+//float nrj_angleTriangle = 0.0f;
+//float nrj_angleRectangle = 0.0f;
+float nrj_anglePyramid = 0.0f;
+//Rotation Angles
+
+float nrj_angleCube = 0.0f;
 
 //Entry Point Function 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -111,7 +118,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	hwnd = CreateWindowEx(
 		WS_EX_APPWINDOW,
 		szAppName,
-		TEXT("Nabhirai Jain OpenGL  Perspective Coloured Triangle after Vertex changes as LookAt"),
+		TEXT("Nabhirai Jain OpenGL  13-LookAt - CameraRotationOnYAxis"),
 		WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN|WS_CLIPSIBLINGS|WS_VISIBLE,
         //X-coordinate 
 		//Y-Coordinate
@@ -366,6 +373,7 @@ return((int)msg.wParam);
 		pfd.cGreenBits = 8;
 		pfd.cBlueBits = 8;
 		pfd.cAlphaBits = 8;
+		pfd.cDepthBits = 32;
 		
 		//Get DC 
 		ghdc = GetDC(ghwnd);
@@ -410,9 +418,17 @@ return((int)msg.wParam);
 		//Print GL Info
 		printGLInfo();
 
+		//Depth related function calls code 
+		glShadeModel(GL_SMOOTH);
+		glClearDepth(1.0f);
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LEQUAL);
+		glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+
 		//From Here Onwards OpenGL Code starts 
 		//Tell OPENGL to choose the colour to clear the screen 
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+
 
 
 		//WarmUp resize 
@@ -472,16 +488,7 @@ return((int)msg.wParam);
 		//code
 	   
 		//Clear OpenGL Buffers
-		glClear(GL_COLOR_BUFFER_BIT);
-
-
-		//Translate triangle backwards by z
-		//glTranslatef(0.0f, 0.0f, -6.0f);
-
-		gluLookAt(0.0f, 0.0f, 6.0f, 
-			      0.0f, 0.0f, 0.0f, 
-			      0.0f, 1.0f, 0.0f);
-
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		//SetMatrixToModuleViewMode
 		glMatrixMode(GL_MODELVIEW);
@@ -489,27 +496,192 @@ return((int)msg.wParam);
 		///Set ToIdentity Matrix 
 		glLoadIdentity();
 
+		//Translate triangle backwards by z
+		glTranslatef(-1.0f, 0.0f, -6.0f);
+		glRotatef(nrj_anglePyramid, 0.0f, 1.0f, 0.0f);
+
+	
 
 		//Triangle Drawing Code 
 		glBegin(GL_TRIANGLES);
 
+		//Front FACE
 		//APEX
 		glColor3f(1.0f, 0.0f, 0.0f);   //RED
 		glVertex3f(0.0f, 1.0f, 0.0f);
 
 		//Lef-bottom
-
-
-		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
-		//glVertex3f(-1.0f, 1.0f, 0.0f);
-		glVertex3f(-1.0f, -1.0f, 0.0f);
+        glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
+		glVertex3f(-1.0f, -1.0f, 1.0f);
 
 		//Right-bottom
-	 
-		glColor3f(0.0f, 0.0f, 1.0f);
-		glVertex3f(1.0f, -1.0f, 0.0f);
+	    glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
+		glVertex3f(1.0f, -1.0f, 1.0f);
 
 
+		//Right FACE
+		//APEX
+		glColor3f(1.0f, 0.0f, 0.0f);   //RED
+        glVertex3f(0.0f, 1.0f, 0.0f);
+
+        //Lef-bottom
+		glColor3f(0.0f, 0.0f, 1.0f);   //BLUE
+		glVertex3f(1.0f, -1.0f, 1.0f);
+
+		//Right-bottom
+		glColor3f(0.0f, 1.0f, 0.0f);           //GREEN
+		glVertex3f(1.0f, -1.0f, -1.0f);
+
+
+		//Back FACE 
+		//APEX
+		glColor3f(1.0f, 0.0f, 0.0f);   //RED
+		glVertex3f(0.0f, 1.0f, 0.0f);
+
+		//LefT-bottom
+		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
+		glVertex3f(1.0f, -1.0f, -1.0f);
+
+		//Right-bottom
+		glColor3f(0.0f, 0.0f, 1.0f);           //BLUE
+		glVertex3f(-1.0f, -1.0f, -1.0f);
+		
+
+		//left face 
+		//APEX
+		glColor3f(1.0f, 0.0f, 0.0f);   //RED
+		glVertex3f(0.0f, 1.0f, 0.0f);
+
+		//LEFT-Bottom
+		glColor3f(0.0f, 0.0f, 1.0f);           //BLUE
+		glVertex3f(-1.0f, -1.0f, -1.0f);
+
+		//Right-bottom
+		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
+		glVertex3f(-1.0f, -1.0f, 1.0f);
+
+		glEnd();
+
+
+
+
+		//Cube code starts from here.
+		///Set ToIdentity Matrix 
+		glLoadIdentity();
+
+		//Translate triangle backwards by z
+		glTranslatef(1.6f, 0.0f, -6.0f);
+
+		glScalef(0.75f, 0.75f, 0.75f);
+
+		glRotatef(nrj_angleCube, 1.0f, 0.0f, 0.0f);   //x-Rotation
+		glRotatef(nrj_angleCube, 0.0f, 1.0f, 0.0f);   //Y-Rotation
+		glRotatef(nrj_angleCube, 0.0f, 0.0f, 1.0f);   //Z-Rotation 
+
+		//Cube Drawing Code 
+		glBegin(GL_QUADS);
+
+		/***Front Face*******/
+
+			//Right Top
+		glColor3f(1.0f, 0.0f, 0.0f);   //RED
+		glVertex3f(1.0f, 1.0f, 1.0f);
+
+		//Left Top 
+		glColor3f(1.0f, 0.0f, 0.0f);   //RED
+		glVertex3f(-1.0f, 1.0f, 1.0f);
+
+		//Left Bottom
+		glColor3f(1.0f, 0.0f, 0.0f);   //RED
+		glVertex3f(-1.0f, -1.0f, 1.0f);
+
+		//Right Bottom
+		glColor3f(1.0f, 0.0f, 0.0f);   //RED
+		glVertex3f(1.0f, -1.0f, 1.0f);
+
+
+		/***Right Face****/
+
+
+		//Right Top 
+		glColor3f(0.0f, 1.0f, 0.0f);   //GREEN
+		glVertex3f(1.0f, 1.0f, -1.0f);
+
+
+		//Left Top
+		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
+		glVertex3f(1.0f, 1.0f, 1.0f);
+
+		//Left Bottom
+		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
+		glVertex3f(1.0f, -1.0f, 1.0f);
+
+
+		//Right Bottom
+		glColor3f(1.0f, 0.0f, 0.0f);   //GREEN
+		glVertex3f(1.0f, -1.0f, -1.0f);
+
+		/***Back Face****/
+
+		//Right Top 
+		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
+		glVertex3f(-1.0f, 1.0f, -1.0f);
+
+
+		//Left Top
+		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
+		glVertex3f(1.0f, 1.0f, -1.0f);
+
+		//Left Bottom
+		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
+		glVertex3f(1.0f, -1.0f, -1.0f);
+
+
+		//Right Bottom
+		glColor3f(0.0f, 0.0f, 1.0f);     //BLUE
+		glVertex3f(-1.0f, -1.0f, -1.0f);
+
+
+		/***Left Face****/
+		//Right Top 
+		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
+		glVertex3f(1.0f, 1.0f, -1.0f);
+
+
+		//Left Top
+		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
+		glVertex3f(-1.0f, 1.0f, -1.0f);
+
+		//Left Bottom
+		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
+		glVertex3f(-1.0f, 1.0f, 1.0f);
+
+
+		//Right Bottom
+		glColor3f(1.0f, 0.0f, 1.0f);     //MAGENTA
+		glVertex3f(1.0f, 1.0f, 1.0f);
+
+
+
+
+		/***Bottom Face****/
+		//Right Top 
+		glColor3f(1.0f, 1.0f, 0.0f);     //YELLOW
+		glVertex3f(1.0f, -1.0f, -1.0f);
+
+
+		//Left Top
+		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
+		glVertex3f(-1.0f, -1.0f, -1.0f);
+
+		//Left Bottom
+		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
+		glVertex3f(-1.0f, -1.0f, 1.0f);
+
+
+		//Right Bottom
+		glColor3f(1.0f, 0.0f, 1.0f);     //YELLOW
+		glVertex3f(1.0f, -1.0f, 1.0f);
 
 		glEnd();
 
@@ -522,6 +694,33 @@ return((int)msg.wParam);
 	{
 		//code
 
+		nrj_anglePyramid = nrj_anglePyramid + 0.05f;
+		if (nrj_anglePyramid >= 360.0f)
+		{
+			nrj_anglePyramid = nrj_anglePyramid - 360.0f;
+		}
+		
+		
+		
+		nrj_angleCube = nrj_angleCube + 0.05f;
+		if (nrj_angleCube >= 360.0f)
+		{
+			nrj_angleCube = nrj_angleCube - 360.0f;
+		}
+
+		/**
+		nrj_anglePyramid = nrj_anglePyramid - 0.05f;
+		if (nrj_anglePyramid <= 0.0f)
+		{
+			nrj_anglePyramid = nrj_anglePyramid + 360.0f;
+		}
+
+		nrj_angleCube = nrj_angleCube - 0.05f;
+		if (nrj_angleCube <= 0.0f)
+		{
+			nrj_angleCube = nrj_angleCube + 360.0f;
+		}
+		**/
 
 	}
 

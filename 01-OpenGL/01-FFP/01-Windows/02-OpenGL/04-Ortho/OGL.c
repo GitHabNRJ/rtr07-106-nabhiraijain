@@ -61,7 +61,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	WNDCLASSEX wndclass;
 	HWND hwnd;
 	MSG msg;
-	TCHAR szAppName[] = TEXT("RTR6.0");
+	TCHAR szAppName[] = TEXT("RTR7.0");
 	BOOL bdone = FALSE;
 
 
@@ -428,7 +428,7 @@ return((int)msg.wParam);
 		fprintf(gpfile,"OPENGL Information: \n");
 		fprintf(gpfile,"**********************\n");
 		
-		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_RENDER));
+		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_VENDOR));
 		fprintf(gpfile, "OpenGL Renderer : %s\n", glGetString(GL_RENDERER));
 		fprintf(gpfile, "OpenGL Version : %s\n", glGetString(GL_VERSION));
 
@@ -465,7 +465,7 @@ return((int)msg.wParam);
 				     100.0f,
 				     (-100.0f * ((GLfloat)height / (GLfloat)width)),
 				     (100.0f *  ((GLfloat)height / (GLfloat)width)),
-				     100.0f,
+				    -100.0f,
 				     100.0f
 			        );
 		}

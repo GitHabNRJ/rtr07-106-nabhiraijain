@@ -1,7 +1,7 @@
 Program Started Successfully:
 OPENGL Information: 
 **********************
-OpenGL Vender : (null)
+OpenGL Vender : Intel
 OpenGL Renderer : Intel(R) Iris(R) Xe Graphics
 OpenGL Version : 4.6.0 - Build 32.0.101.7088
 **********************

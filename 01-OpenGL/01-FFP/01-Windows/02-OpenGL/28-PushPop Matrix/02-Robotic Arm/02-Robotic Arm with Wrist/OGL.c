@@ -470,7 +470,7 @@ return((int)msg.wParam);
 		fprintf(gpfile,"OPENGL Information: \n");
 		fprintf(gpfile,"**********************\n");
 		
-		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_RENDER));
+		fprintf(gpfile, "OpenGL Vendor : %s\n",glGetString(GL_VENDOR));
 		fprintf(gpfile, "OpenGL Renderer : %s\n", glGetString(GL_RENDERER));
 		fprintf(gpfile, "OpenGL Version : %s\n", glGetString(GL_VERSION));
 
@@ -533,9 +533,12 @@ return((int)msg.wParam);
 
 			glPushMatrix();
 
-		//Code 4 ARM
-			glRotatef((GLfloat)shoulder,0.0f,0.0f,1.0f);  //Make the z-axis rotation of shoulder 
+		//Code 4 Shoulder Uppder ARM
+			
+			glTranslatef(-1.0f, 0.0f, 0.0f);
+			glRotatef((GLfloat)shoulder, 0.0f, 0.0f, 1.0f);  //Make the z-axis rotation of shoulder 
 			glTranslatef(1.0f, 0.0f, 0.0f);
+
             glPushMatrix();
             glScalef(2.1f,0.6f,1.0f);
 			glColor3f(0.5f, 0.35f, 0.05f);   
@@ -544,29 +547,32 @@ return((int)msg.wParam);
 			glPopMatrix();
 		
 		
-		//Code 4 Forarm
+		//Code 4 Elbow /Forarm
             glTranslatef(1.0f, 0.0f, 0.0f);
             glRotatef((GLfloat)elbow, 0.0f, 0.0f, 1.0f);
             glTranslatef(1.0f, 0.0f, 0.0f);
             glPushMatrix();
+
 			glScalef(2.1f, 0.6f, 1.0f);
             glColor3f(0.5f, 0.35f, 0.05f);
             gluSphere(quadric, 0.5f, 10, 10); //aat madhe glBegin() & glEnd()
 			glPopMatrix();
-            //Common to both arm & Forarm
-			glPopMatrix();
-		
 
+
+     
 
 			//Code 4 Wrist
-           // glTranslatef(1.0f, 0.0f, 0.0f);
+           glTranslatef(1.0f, 0.0f, 0.0f);
 			glRotatef((GLfloat)wrist, 0.0f, 0.0f, 1.0f);
-			glTranslatef(1.0f, 0.0f, 0.0f);
+			glTranslatef(0.65f, 0.0f, 0.0f);
+
+
             glPushMatrix();
+
             glScalef(2.1f, 0.6f, 1.0f);
             glColor3f(0.5f, 0.35f, 0.05f);
 			gluSphere(quadric, 0.3f, 8, 8); //aat madhe glBegin() & glEnd()
-			glPopMatrix();
+		
 
 			//Common to both arm & Forarm
 			glPopMatrix();

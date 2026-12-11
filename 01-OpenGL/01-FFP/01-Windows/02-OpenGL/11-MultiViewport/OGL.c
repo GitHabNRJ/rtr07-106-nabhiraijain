@@ -48,6 +48,10 @@ BOOL gbEscapeKeyPressed = FALSE;
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
+int  iKeyPressed = 0;
+int giWinWidth = WIN_WIDTH;
+int giWinHeight = WIN_HEIGHT;
+
 
 //Entry Point Function 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -276,11 +280,76 @@ return((int)msg.wParam);
 					gbFullScreen = FALSE;
 				}
 
+				break;
+
+				//Keypress 1: Triangle will be visible in Quadrant III or Lower Left Corner.
+			case '1':
+				iKeyPressed = 1;
 
 				break;
 
+				// Keypress 2 : Triangle will be visible in Quadrant IV or Lower Right Corner.
+			case '2':
+				iKeyPressed = 2;
 
+				break;
+
+				//	Keypress 3 : Triangle will be visible in Quadrant I or Top Right Corner.
+			case '3':
+				iKeyPressed = 3;
+
+				break;
+
+				//Keypress 4 : Triangle will be visible in Quadrant II or Top Left Corner.
+
+			case '4':
+				iKeyPressed = 4;
+
+				break;
+
+				//Keypress 5 : Triangle will be visible in the Bottom Half of Screen i.e area formed by Quadrant III and IV.
+
+			case '5':
+				iKeyPressed = 5;
+
+				break;
+
+				//Keypress 6 : Triangle will be visible in the Upper Half of Screen i.e area formed by Quadrant I and II.
+
+
+			case '6':
+				iKeyPressed = 6;
+
+				break;
+
+				//Keypress 7 : Triangle will be visible in the Left Half of Screen i.e area formed by Quadrant II and III.
+
+			case '7':
+				iKeyPressed = 7;
+
+				break;
+
+				//Keypress 8 : Triangle will be visible in the Right Half of Screen i.e area formed by Quadrant I and IV.
+
+
+			case '8':
+				iKeyPressed = 8;
+
+				break;
+
+				//Keypress 9 : Triangle will be visible in Centrally i.e in the viewport of Center.
+
+			case '9':
+				iKeyPressed = 9;
+
+				break;
+
+				//Keypress 0 : Reset to Default.
+            
+			case '0':
 			default:
+				iKeyPressed = 0;
+
 				break;
 
 			}
@@ -431,7 +500,7 @@ return((int)msg.wParam);
 		fprintf(gpfile,"OPENGL Information: \n");
 		fprintf(gpfile,"**********************\n");
 		
-		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_RENDER));
+		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_VENDOR));
 		fprintf(gpfile, "OpenGL Renderer : %s\n", glGetString(GL_RENDERER));
 		fprintf(gpfile, "OpenGL Version : %s\n", glGetString(GL_VERSION));
 
@@ -450,6 +519,10 @@ return((int)msg.wParam);
 		{
 			height = 1;
 		}
+
+		giWinWidth = width;     // save for display()
+		giWinHeight = height;
+
 
 		//set the ViewPort
 		glViewport(0, 0, (GLsizei)width, (GLsizei)height);
@@ -475,37 +548,71 @@ return((int)msg.wParam);
 		//Clear OpenGL Buffers
 		glClear(GL_COLOR_BUFFER_BIT);
 
+		// Choose the viewport (x, y, width, height)
+		int w = giWinWidth;
+		int h = giWinHeight;
 
-		//Translate triangle backwards by z
-		glTranslatef(0.0f, 0.0f, -3.0f);
+		switch (iKeyPressed)
+		{
+
+			//glViewport(x, y, w, h)
+
+		case 1: 
+			glViewport(0, 0, w / 2, h / 2);   //Quadrant III (lower left)
+			break;  
+		case 2: 
+			glViewport(w / 2, 0, w / 2, h / 2); // Quadrant IV  (lower right)
+			break;  
+		case 3: 
+			glViewport(w / 2, h / 2, w / 2, h / 2);  // Quadrant I   (upper right)
+			break; 
+		case 4: 
+			glViewport(0, h / 2, w / 2, h / 2);  // Quadrant II  (upper left)
+			break;  
+		case 5: 
+			glViewport(0, 0, w, h / 2);  // bottom half (III + IV)
+			break;  
+		case 6: 
+			glViewport(0, h / 2, w, h / 2); // upper half  (I + II)
+			break;  
+		case 7: 
+			glViewport(0, 0, w / 2, h);     // left half   (II + III)
+			break;  
+		case 8: 
+			glViewport(w / 2, 0, w / 2, h); // right half  (I + IV)    
+			break;  
+		case 9: 
+			glViewport(w / 4, h / 4, w / 2, h / 2);  // center
+			break; 
+		
+		case 0:
+		default: 
+			glViewport(0, 0, w, h);   // reset to default  
+          break;  
+		}
+		
 
 
 		//SetMatrixToModuleViewMode
 		glMatrixMode(GL_MODELVIEW);
-
-		///Set ToIdentity Matrix 
+        ///Set ToIdentity Matrix 
 		glLoadIdentity();
-
+		//Translate triangle backwards by z
+		glTranslatef(0.0f, 0.0f, -3.0f);
 
 		//Triangle Drawing Code 
 		glBegin(GL_TRIANGLES);
 
-		//APEX
 		
-		glVertex3f(0.0f, 1.0f, 0.0f);
-
-		//Lef-bottom
-		
-		//glVertex3f(-1.0f, 1.0f, 0.0f);
-		glVertex3f(-1.0f, -1.0f, 0.0f);
-
-		//Right-bottom
-	 
-		glVertex3f(1.0f, -1.0f, 0.0f);
+		glVertex3f(0.0f, 1.0f, 0.0f);//APEX
+		glVertex3f(-1.0f, -1.0f, 0.0f);//Lef-bottom
+		glVertex3f(1.0f, -1.0f, 0.0f);//Right-bottom
 
 
 
 		glEnd();
+
+		
 
 		//Swap the buffers
 		SwapBuffers(ghdc);

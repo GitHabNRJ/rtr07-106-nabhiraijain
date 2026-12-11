@@ -1,6 +1,7 @@
 
 //Win32 headers
 #include<windows.h>
+#include<mmsystem.h>   // MUSIC: PlaySound
 #include<stdio.h>
 #include<stdlib.h>    //for exec
 #include<math.h>
@@ -15,12 +16,18 @@
 //OPENGL Related libraries 
 #pragma comment(lib,"opengl32.lib")     //preprocessor dirctories no semicolor
 #pragma comment(lib,"glu32.lib")
-
+#pragma comment(lib,"winmm.lib")        // MUSIC: PlaySound
 
 //Macros  
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
 #define M_PI 3.1415926f
+#define MUSIC_FILE TEXT("Gurupurnima.wav")   // MUSIC: keep the .wav next to the .exe
+
+//Triangle animation variables
+#define TRI_START_X  -3.0f      // off-screen left  (visible half-width at z=0 is ~1.38)
+#define TRI_START_Y  -3.0f      // off-screen bottom (visible half-height at z=0 is ~1.04)
+
 
 //Global function declaration
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
@@ -50,14 +57,29 @@ HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
 //Triange & Circle Global variables
-float triangle_x = -6.0f;
-float triangle_y = -6.0f;
+//float triangle_x = -6.0f;
+//float triangle_y = -6.0f;
+
+float triangle_x = TRI_START_X;
+float triangle_y = TRI_START_Y;
+float nrj_triangleProgress = 0.0f;   // 0.0 = start, 1.0 = final position
 
 //Rotation angles 
 
  float nrj_angleCircle= 0.0f;
  float nrj_angleTriangle= 0.0f;
 
+ //MUSIC related functions
+ void initMusic(void)
+ {
+	 // Async + loop: returns immediately and repeats until stopped
+	 PlaySound(MUSIC_FILE, NULL, SND_FILENAME | SND_ASYNC | SND_LOOP);
+ }
+
+ void stopMusic(void)
+ {
+	 PlaySound(NULL, NULL, 0);   // stops any playing sound
+ }
 
 //Entry Point Function 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -432,6 +454,9 @@ return((int)msg.wParam);
 
 		//WarmUp resize 
 		resize(WIN_WIDTH, WIN_HEIGHT);
+
+		initMusic();
+
 		return 0;
 
 	}
@@ -445,7 +470,7 @@ return((int)msg.wParam);
 		fprintf(gpfile,"OPENGL Information: \n");
 		fprintf(gpfile,"**********************\n");
 		
-		fprintf(gpfile, "OpenGL Vender : %s\n",glGetString(GL_RENDER));
+		fprintf(gpfile, "OpenGL Vendor : %s\n",glGetString(GL_VENDOR));
 		fprintf(gpfile, "OpenGL Renderer : %s\n", glGetString(GL_RENDERER));
 		fprintf(gpfile, "OpenGL Version : %s\n", glGetString(GL_VERSION));
 
@@ -502,8 +527,19 @@ return((int)msg.wParam);
 
 		///Set ToIdentity Matrix 
 		glLoadIdentity();
-		glRotatef(nrj_angleCircle, 0.0f, 1.0f, 0.0f);   //Y-Rotation
+		//glRotatef(nrj_angleCircle, 0.0f, 1.0f, 0.0f);   //Y-Rotation
 		
+
+
+		glPushMatrix();
+
+		glTranslatef(triangle_x, triangle_y, 0.0f);
+		glRotatef(nrj_angleTriangle, 0.0f, 0.0f, 1.0f);   // Z-axis spin
+		HollowTrianlge();
+		glPopMatrix();
+
+
+		/**
 		glPushMatrix();
 		glBegin(GL_LINES);
 glColor3f(0.0f, 1.0f, 0.0f);
@@ -515,14 +551,13 @@ glVertex2f(0.0f, 0.33f);   //End point of line
 
 	
 		
-		glPushMatrix();
-		HollowTrianlge();
-		glTranslatef(triangle_x, triangle_y, 0.0f);
-		glPopMatrix();
+		
 
 		glPushMatrix();
 		HollowCircle(0.0f, 0.0f, 0.22f, 2500);
 		glPopMatrix();
+
+		**/
 	//	glTranslatef(0.0f, -0.2f, 0.0f);
 
 	
@@ -618,6 +653,12 @@ glVertex2f(0.0f, 0.33f);   //End point of line
 	{
 		//Function declaration 
 		void togglefullscreen(void);
+
+		//code
+        //MUSIC: stop background music
+		stopMusic();
+
+
 
 		//code
 		//If User is exiting in FullScreent than restore the FullScreen back to Normal 

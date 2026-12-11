@@ -3,7 +3,6 @@
 #include<windows.h>
 #include<stdio.h>
 #include<stdlib.h>    //for exec
-#include<math.h>
 
 //OPENGBL Related Header Files
 #include<gl/GL.h>
@@ -20,7 +19,7 @@
 //Macros  
 #define WIN_WIDTH 800
 #define WIN_HEIGHT 600
-#define M_PI 3.1415926f
+
 
 //Global function declaration
 LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
@@ -49,6 +48,13 @@ BOOL gbEscapeKeyPressed = FALSE;
 HDC ghdc = NULL;
 HGLRC ghrc = NULL;
 
+//Global Solar System related variable
+
+int year = 0;
+int date = 0;
+GLUquadric *quadric=NULL ;
+
+
 
 //Entry Point Function 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow)
@@ -59,15 +65,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	void display(void);
 	void update(void);
 	void uninitialize();
-	void drawLetterB();
-	void drawLetterH();
-	void drawLetterAL();
-	void drawLetterR();
-	void drawLetterAR();
-	void drawLetterT();
-	void drawFighterPlane();
-	void drawCircle(float centerX, float centerY, float radius, int numSegments);
-
 
 	//variable declarations
 	WNDCLASSEX wndclass;
@@ -121,7 +118,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	hwnd = CreateWindowEx(
 		WS_EX_APPWINDOW,
 		szAppName,
-		TEXT("Nabhirai Jain OpenGL  DYNAMIC BHARAT "),
+		TEXT("Nabhirai Jain OpenGL  White Sphere "),
 		WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN|WS_CLIPSIBLINGS|WS_VISIBLE,
         //X-coordinate 
 		//Y-Coordinate
@@ -285,9 +282,23 @@ return((int)msg.wParam);
 					togglefullscreen();
 					gbFullScreen = FALSE;
 				}
+				// Y-Year D-day 
 
+			case 'D':
+				date = (date + 6) % 360;
 
+					break;
+			case 'd':
+				date = (date - 6) % 360;
+					break;
+			case 'Y':
+				year = (year + 3) % 360;
 				break;
+			case 'y':
+				year = (year - 3) % 360;
+				break;
+
+				
 
 			default:
 				break;
@@ -372,6 +383,7 @@ return((int)msg.wParam);
 		pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
 		pfd.iPixelType = PFD_TYPE_RGBA;
 		pfd.cColorBits = 32;
+		pfd.cDepthBits = 32;
 		pfd.cRedBits = 8; 
 		pfd.cGreenBits = 8;
 		pfd.cBlueBits = 8;
@@ -423,7 +435,14 @@ return((int)msg.wParam);
 		//From Here Onwards OpenGL Code starts 
 		//Tell OPENGL to choose the colour to clear the screen 
 		glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+		glShadeModel(GL_SMOOTH);
+		glClearDepth(1.0f);
+		glEnable(GL_DEPTH_TEST);
+		glDepthFunc(GL_LEQUAL);
+		glHint(GL_PERSPECTIVE_CORRECTION_HINT,GL_NICEST);
 
+		//Initialize quadric
+		quadric = gluNewQuadric();
 
 		//WarmUp resize 
 		resize(WIN_WIDTH, WIN_HEIGHT);
@@ -480,701 +499,55 @@ return((int)msg.wParam);
 	void display(void)
 	{
 		//code
-		float i, angle;
+	   
+		//Clear OpenGL Buffers
+		glClear(GL_COLOR_BUFFER_BIT |GL_DEPTH_BUFFER_BIT);
 
+		//SetMatrixToModuleViewMode
+		glMatrixMode(GL_MODELVIEW);
 
-		GLint circle_points = 100;
-		//gluOrtho2D(-300, 300, -200, 200);
-        //Clear OpenGL Buffers
-		glClear(GL_COLOR_BUFFER_BIT);
-        //SetMatrixToModuleViewMode
-		glMatrixMode(GL_PROJECTION);
-		
 		///Set ToIdentity Matrix 
 		glLoadIdentity();
-		//glTranslatef(0.0f, -1.0f, 0.0f);
-		//Translate triangle backwards by z
-	//	glColor3f(0.7, 0.7, 0.7);
-		//drawCircle(-0.2f, 0.0f, 0.30f, 1050);
-       //glColor3f(1.0f, 1.0f, 0.0f);
-		//drawLetterB();
-	    //drawLetterH();
-		//drawLetterAL();
-		//drawLetterR();
-		//drawLetterAR();
 
-		//drawLetterT();
-	    drawFighterPlane();
+		glTranslatef(0.0f, 0.0f, -2.0f);
+
+		//Do View transforation
+		gluLookAt(0.0f, 0.0f, 5.0f,
+			0.0f, 0.0f, 0.0f,
+			0.0f, 1.0f, 0.0f);
+
+		//Code for Sun 
+		
+		//Save above transformation into Module view Matrix Stack
+		
+		glPushMatrix(); 
+
+		//Adjust the Polls of Sphere of Sun 
+		//glRotatef(90.0f, 1.0f, 0.0f, 0.0f);
+
+		 //Set sun's Polygon property
+
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+		//Make the Sun Yellow
+		glColor3f(1.0f, 1.0f, 1.0f);  //Yellow =R+G 
+
+		//Draw the Sphere
+		gluSphere(quadric, 0.75f, 30, 30);
+
+		//After drawing sphere we need to go back to the Original to draw Earth , Hence restor/POP the matrix
+
+		glPopMatrix();
+
+		//Again save this Matrix to let us to come back again 
+
+
 
 
 		//Swap the buffers
 		SwapBuffers(ghdc);
 
 	}
-
-	void drawFighterPlane()
-	{
-
-		glBegin(GL_QUADS);
-
-		glColor3f(0.4f, 0.4f, 0.4f);
-		glVertex2f(-0.5f, 0.1f);
-        glVertex2f(-0.5f, -0.1f);
-		glVertex2f(0.5f, -0.1f);
-		glVertex2f(0.5f, 0.1f);
-
-		glEnd();
-
-		glBegin(GL_QUADS);  //Outer rect
-
-		glColor3f(0.5f, 0.5f, 0.5f);
-		glVertex2f(-0.65f, 0.05f);
-		glVertex2f(-0.65f, -0.05f);
-		glVertex2f(-0.5f, -0.05f);
-		glVertex2f(-0.5f, 0.05f);
-
-
-		glEnd();
-
-		glBegin(GL_QUADS);  //Small Outer rect
-
-		glColor3f(0.4f, 0.4f, 0.4f);
-		glVertex2f(-0.68f, 0.03f);
-		glVertex2f(-0.68f, -0.03f);
-		glVertex2f(-0.65f, -0.03f);
-		glVertex2f(-0.65f, 0.03f);
-
-
-		glEnd();
-
-
-		glBegin(GL_QUADS); //Back Top small tail
-
-		glColor3f(0.4f, 0.4f, 0.4f);
-		glVertex2f(-0.63f, 0.05f);
-		glVertex2f(-0.75f, 0.3f);
-		glVertex2f(-0.63f, 0.3f);
-		glVertex2f(-0.55f, 0.05f);
-
-		glEnd();
-
-		glBegin(GL_QUADS); //Back Top Big tail
-
-		glColor3f(0.5f, 0.5f, 0.5f);
-		glVertex2f(-0.35f, 0.1f);
-		glVertex2f(-0.65f, 0.4f);
-		glVertex2f(-0.35f, 0.4f);
-		glVertex2f(0.20f, 0.1f);
-
-		glEnd();
-
-		glBegin(GL_QUADS); //Indian Flat
-
-		glColor3f(1.0f, 0.6f, 0.0f);   //Saffron
-		glVertex2f(0.20f, 0.1f);
-
-		glColor3f(0.0, 1.0, 0.0); // Green
-		glVertex2f(-0.58f, 0.38f);
-		glVertex2f(-0.50f, 0.30f);
-
-		glColor3f(1.0f, 0.6f, 0.0f);   //Saffron
-		glVertex2f(0.20f, 0.1f);
-
-		glEnd();
-
-		
-
-
-		glBegin(GL_QUADS); //Back Rect on Top Big tail
-
-		glColor3f(0.35f, 0.35f, 0.35f);
-		glVertex2f(-0.66f, 0.42f);
-		glVertex2f(-0.66f, 0.4f);
-		glVertex2f(-0.34f, 0.4f);
-		glVertex2f(-0.34f, 0.42f);
-
-		glEnd();
-
-		
-
-
-		glBegin(GL_QUADS); //Back Rect on Bottom Big tail
-
-		glColor3f(0.35f, 0.35f, 0.35f);
-		glVertex2f(-0.66f, -0.4f);
-		glVertex2f(-0.66f, -0.42f);
-		glVertex2f(-0.34f, -0.42f);
-		glVertex2f(-0.34f, -0.40f);
-
-		glEnd();
-
-
-
-		glBegin(GL_QUADS); //Back Bottom Big tail
-
-		glColor3f(0.5f, 0.5f, 0.5f);
-		glVertex2f(-0.35f, -0.1f);
-		glVertex2f(-0.65f, -0.4f);
-		glVertex2f(-0.35f, -0.4f);
-		glVertex2f(0.20f, -0.1f);
-
-		glEnd();
-
-
-
-		glBegin(GL_QUADS); //Bak Bottom small tail 
-
-		glColor3f(0.4f, 0.4f, 0.4f);
-		glVertex2f(-0.63f, -0.05f);
-		glVertex2f(-0.75f, -0.3f);
-		glVertex2f(-0.63f, -0.3f);
-		glVertex2f(-0.55f, -0.05f);
-
-		glEnd();
-
-
-
-		glBegin(GL_TRIANGLES);
-		glColor3f(0.4f, 0.4f, 0.4f);
-		glVertex2f(0.5f, 0.1f);
-		glVertex2f(0.5f, -0.1f);
-        glVertex2f(0.8f, 0.0f);
-		glEnd();
-
-
-		glBegin(GL_TRIANGLES);
-		glColor3f(0.7, 0.7, 0.7);
-	
-		glVertex2f(0.65f, -0.052f);
-		glVertex2f(0.65f, 0.052f);
-		glVertex2f(0.8f, 0.0f);
-		glEnd();
-
-		glBegin(GL_TRIANGLES);
-
-		glColor3f(0.7, 0.7, 0.7);
-
-		glVertex2f(0.45f, 0.025f);
-		glVertex2f(0.45f, -0.025f);
-		glVertex2f(0.6f, 0.0f);
-		glEnd();
-
-		
-
-
-
-
-	}
-
-	void drawCircle(float cx, float cy, float r, int num_segments)
-	{
-		glBegin(GL_TRIANGLE_FAN);
-		int i;
-
-
-
-		for (i = 0; i < num_segments; i++)
-		{
-
-			float theta = (1.0f * M_PI * i) / num_segments;
-
-
-			float x = r * cosf(theta); // calculate the x component
-			float y = r * sinf(theta); // calculate the y component
-
-
-
-			glVertex2f(x + cx, y + cy); // output vertex
-
-
-
-		}
-
-		glEnd();
-
-	}
-
-
-	void drawLetterT()
-	{
-
-	
-		glBegin(GL_QUADS); //Top Rect 
-
-	
-		glVertex2f(1.04f, 0.5f);
-		glVertex2f(1.04f, 0.46f);
-		glVertex2f(1.44f, 0.46f);
-		glVertex2f(1.44f, 0.5f);
-		glEnd();
-
-
-
-        glBegin(GL_QUADS);
-
-		
-		glVertex2f(1.24f, 0.5f);
-
-		
-		glVertex2f(1.24f, 0.0f);
-		glVertex2f(1.28f, 0.0f);
-
-		glVertex2f(1.28f, 0.5f);
-		
-      
-		glVertex2f(1.24f, 0.0f);
-
-		
-		glVertex2f(1.24f, -0.5f);
-		glVertex2f(1.28f, -0.5f);
-
-		glVertex2f(1.28f, 0.0f);
-
-		glEnd();
-
-
-
-	}
-	void drawLetterB() 
-	
-	{
-		glBegin(GL_QUADS); //MiddleRect
-
-		
-        glVertex2f(-1.0f, 0.015f);
-        glVertex2f(-1.0f, -0.015f);
-        glVertex2f(-0.70f, -0.015f);
-        glVertex2f(-0.70f, 0.015f);
-
-		glEnd();
-
-
-		glBegin(GL_QUADS);  //Left Rect
-		
-		glVertex2f(-1.0f, 0.5f);
-
-
-
-		glVertex2f(-1.0f, 0.0f);
-		glVertex2f(-0.96f, 0.0f);
-
-
-	
-		glVertex2f(-0.96f, 0.5f);
-
-
-	
-		glVertex2f(-1.0f, 0.0f);
-
-
-        glVertex2f(-1.0f, -0.5f);
-	
-        glVertex2f(-0.96f,-0.5f);
-
-		glVertex2f(-0.96f, 0.0f);
-		
-		glEnd();
-
-
-		glBegin(GL_QUADS);   //Right Rect
-
-		glVertex2f(-0.70f, 0.5f);
-
-
-		glVertex2f(-0.70f, 0.0f);
-
-	
-		glVertex2f(-0.68f, 0.0f);
-
-
-		glVertex2f(-0.68f, 0.5f);
-
-
-	
-		glVertex2f(-0.70f, 0.0f);
-
-
-
-		glVertex2f(-0.70f, -0.5f);
-
-        glVertex2f(-0.68f, -0.5f);
-
-		glVertex2f(-0.68f, 0.0f);
-
-		
-		glEnd();
-
-		
-
-		glBegin(GL_QUADS);   //Top Rect
-
-
-	
-
-		glVertex2f(-0.68f, 0.50f);
-		glVertex2f(-1.05f, 0.50f);
-		glVertex2f(-1.05f, 0.48f);
-		glVertex2f(-0.68f, 0.48f);
-		glEnd();
-
-
-		glBegin(GL_QUADS);  //Bottom Rect
-
-
-		glVertex2f(-0.68f, -0.50f);
-		glVertex2f(-1.05f, -0.50f);
-		glVertex2f(-1.05f, -0.48f);
-		glVertex2f(-0.68f, -0.48f);
-		glEnd();
-
-
-	}
-
-
-	void drawLetterH() 
-	{
-
-		glBegin(GL_QUADS); //Middle Rect
-
-	
-		glVertex2f(-0.55f, 0.015f);
-		glVertex2f(-0.55f, -0.015f);
-		glVertex2f(-0.35f, -0.015f);
-		glVertex2f(-0.35f, 0.015f);
-		glEnd();
-
-
-		glBegin(GL_QUADS);  //Left Rect
-
-	
-		glVertex2f(-0.55f, 0.5f);
-
-		glVertex2f(-0.55f, 0.0f);
-		glVertex2f(-0.51f, 0.0f);
-
-	
-		glVertex2f(-0.51f, 0.5f);
-
-
-		glVertex2f(-0.55f, 0.0f);
-
-		glVertex2f(-0.55f, -0.5f);
-
-		glVertex2f(-0.51f, -0.5f);
-
-		glVertex2f(-0.51f, 0.0f);
-
-		glEnd();
-
-		glBegin(GL_QUADS); //Right Rect
-
-	
-		glVertex2f(-0.35f, 0.5f);
-
-
-		glVertex2f(-0.35f, 0.0f);
-
-		glVertex2f(-0.31f, 0.0f);
-
-		glVertex2f(-0.31f, 0.5f);
-
-
-
-		glVertex2f(-0.35f, 0.0f);
-
-		glVertex2f(-0.35f, -0.5f);
-
-	
-		glVertex2f(-0.31f, -0.5f);
-
-		glVertex2f(-0.31f, 0.0f);
-
-
-		glEnd();
-
-		
-
-	}
-
-	void drawLetterAL()
-	{
-
-
-		glBegin(GL_QUADS);
-
-
-		glVertex2f(0.03f, 0.015f);
-		glVertex2f(-0.19f, 0.015f);
-		glVertex2f(-0.19f, -0.015f);
-		glVertex2f(0.03f, -0.015f);
-		glEnd();
-
-
-		glBegin(GL_QUADS);   //Top Rect 
-
-	
-
-		glVertex2f(0.03f, 0.5f);
-		glVertex2f(-0.19f, 0.5f);
-		glVertex2f(-0.19f, 0.46f);
-		glVertex2f(0.03f, 0.46f);
-		glEnd();
-
-
-
-		glBegin(GL_QUADS);  //Left Rect
-
-
-		glVertex2f(-0.19f, 0.5f);
-
-	
-		glVertex2f(-0.19f, 0.0f);
-
-		glVertex2f(-0.15f, 0.0f);
-
-		glVertex2f(-0.15f, 0.5f);
-
-
-
-		glVertex2f(-0.19f, 0.0f);
-
-
-
-		glVertex2f(-0.19f, -0.5f);
-
-
-
-		glVertex2f(-0.15f, -0.5f);
-
-	
-		glVertex2f(-0.15f, 0.0f);
-
-		glEnd();
-
-		glBegin(GL_QUADS); //Right Rect
-
-
-		glVertex2f(-0.01f, 0.5f);
-
-	
-		glVertex2f(-0.01f, 0.0f);
-
-	
-		glVertex2f(0.03f, 0.0f);
-
-
-		glVertex2f(0.03f, 0.5f);
-
-
-	
-		glVertex2f(-0.01f, 0.0f);
-
-
-		glVertex2f(-0.01f, -0.5f);
-
-        glVertex2f(0.03f, -0.5f);
-
-
-		glVertex2f(0.03f, 0.0f);
-
-		glEnd();
-
-
-
-
-		
-
-
-	}
-	void drawLetterR()
-
-	{
-
-	
-
-
-		glBegin(GL_QUADS);  //Left Rect
-
-	
-		glVertex2f(0.18f, 0.5f);
-
-
-		glVertex2f(0.18f, 0.0f);
-		
-
-		glVertex2f(0.22f, 0.0f);
-
-
-		glVertex2f(0.22f, 0.5f);
-
-		glVertex2f(0.18f, 0.0f);
-
-
-
-	
-		glVertex2f(0.18f, -0.5f);
-		glVertex2f(0.22f, -0.5f);
-
-
-		glVertex2f(0.22f, 0.0f);
-
-
-		glEnd();
-
-		glBegin(GL_QUADS);  //TOP Rect 
-
-	
-		glVertex2f(0.49f, 0.5f);
-		glVertex2f(0.16f, 0.5f);
-		glVertex2f(0.16f, 0.48f);
-
-		glVertex2f(0.49f, 0.48f);
-
-		glEnd();
-
-
-		glBegin(GL_QUADS);  //Middle Rect 
-
-
-
-		glVertex2f(0.45f, 0.015f);
-		glVertex2f(0.18f, 0.015f);
-		glVertex2f(0.18f, -0.015f);
-		glVertex2f(0.45f, -0.015f);
-		glEnd();
-
-
-
-		glBegin(GL_QUADS);  //Right rect
-
-
-		glVertex2f(0.44f, 0.5f);
-
-
-		glVertex2f(0.44f, -0.015f);
-		glVertex2f(0.49f, -0.015);
-
-  
-		glVertex2f(0.49f, 0.5f);
-		glEnd();
-
-
-      glBegin(GL_QUADS);
-
-
-		glVertex2f(0.26f, -0.015f);
-
-
-		glVertex2f(0.49f, -0.5f);
-
-		glVertex2f(0.45f, -0.5f);
-
-	
-
-		glVertex2f(0.21f, -0.015f);
-		glEnd();
-
-
-}
-
-	void drawLetterAR()
-	{
-
-	
-		glBegin(GL_QUADS);//Middle Rect
-
-		glVertex2f(0.89f, 0.015f);
-		glVertex2f(0.65f, 0.015f);
-		glVertex2f(0.65f, -0.015f);
-		glVertex2f(0.89f, -0.015f);
-		glEnd();
-
-
-		glBegin(GL_QUADS); //Top Rect 
-
-		glVertex2f(0.89f, 0.5f);
-		glVertex2f(0.65f, 0.5f);
-		glVertex2f(0.65f, 0.46f);
-		glVertex2f(0.89f, 0.46f);
-		glEnd();
-
-
-		glBegin(GL_QUADS);  //Left Rect
-
-		
-		glVertex2f(0.65f, 0.5f);
-
-	
-		glVertex2f(0.65f, 0.0f);
-		glVertex2f(0.69f, 0.0f);
-
-		glVertex2f(0.69f, 0.5f);
-
-
-
-
-		glVertex2f(0.65f, 0.0f);
-
-	
-		glVertex2f(0.65f, -0.5f);
-		glVertex2f(0.69f, -0.5f);
-
-
-	
-		glVertex2f(0.69f, 0.0f);
-		glEnd();
-
-
-
-
-
-		glBegin(GL_QUADS); //Right Rect 
-
-		glVertex2f(0.84f, 0.5f);
-
-	
-		glVertex2f(0.84f, 0.0f);
-
-
-
-		glVertex2f(0.89f, 0.0f);
-
-
-		glVertex2f(0.89f, 0.5f);
-
-
-
-		glVertex2f(0.84f, 0.0f);
-
-
-		glVertex2f(0.84f, -0.5f);
-		glVertex2f(0.89f, -0.5f);
-
-	
-		glVertex2f(0.89f, 0.0f);
-		glEnd();
-
-
-
-
-
-
-
-
-	
-
-	
-	
-
-
-	
-
-
-		
-	}
-
-	
-
 
 	void update(void)
 	{
@@ -1223,6 +596,12 @@ return((int)msg.wParam);
 			if (ghwnd)
 			{
 				DestroyWindow(ghwnd);
+			}
+
+			if (quadric)
+			{
+				gluDeleteQuadric(quadric);
+				quadric = NULL;
 			}
 		//close the file 
 		if (gpfile)
